@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Signal Cards — Marak Innovation</title>
+<meta name="theme-color" content="#0A1128">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Signal Cards">
+<link rel="apple-touch-icon" id="appleTouchIcon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1128;
+    --panel:#121A33;
+    --panel-2:#1A2544;
+    --line:#26305A;
+    --blue:#2F6FED;
+    --blue-2:#6EC6FF;
+    --amber:#FF9F1C;
+    --green:#16C784;
+    --red:#EA3943;
+    --text:#EAF0FF;
+    --sub:#8C99C4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--navy);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    padding-bottom:90px;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 18px;
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:rgba(10,17,40,0.92);backdrop-filter:blur(8px);
+    z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .logo-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--blue),var(--blue-2));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;color:#04122e;
+    box-shadow:0 2px 10px rgba(47,111,237,0.35);
+    flex-shrink:0;
+  }
+  .logo-mark span{color:var(--amber);}
+  .brand-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;letter-spacing:0.3px;line-height:1.1;}
+  .brand-name small{display:block;font-family:'Inter';font-weight:500;font-size:10.5px;color:var(--sub);letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;}
+  #installBtn{
+    display:none;align-items:center;gap:6px;
+    background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:600;
+  }
+  main{max-width:520px;margin:0 auto;padding:18px 16px 8px;}
+
+  .tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:18px;}
+  .tab{flex:1;text-align:center;padding:10px 0;border-radius:11px;font-weight:600;font-size:13.5px;color:var(--sub);cursor:pointer;transition:all .15s;}
+  .tab.active{background:linear-gradient(135deg,var(--blue),#1c4fc4);color:#fff;}
+
+  .field-group{margin-bottom:14px;}
+  label{display:block;font-size:11.5px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    padding:12px 13px;border-radius:11px;font-size:14.5px;font-family:'Inter';
+  }
+  textarea{resize:none;font-family:'Inter';}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .pill-toggle{display:flex;gap:8px;}
+  .pill-toggle button{
+    flex:1;padding:11px 0;border-radius:11px;border:1px solid var(--line);background:var(--panel);
+    color:var(--sub);font-weight:700;font-size:13px;letter-spacing:0.4px;
+  }
+  .pill-toggle button.buy.active{background:rgba(22,199,132,0.15);border-color:var(--green);color:var(--green);}
+  .pill-toggle button.sell.active{background:rgba(234,57,67,0.15);border-color:var(--red);color:var(--red);}
+  .pill-toggle button.hit.active{background:rgba(22,199,132,0.15);border-color:var(--green);color:var(--green);}
+  .pill-toggle button.miss.active{background:rgba(234,57,67,0.15);border-color:var(--red);color:var(--red);}
+
+  .upload-box{
+    border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;
+    color:var(--sub);font-size:13px;margin-bottom:16px;cursor:pointer;background:var(--panel);
+  }
+  .upload-box.has-image{padding:8px;border-style:solid;}
+  .upload-box img{max-width:100%;border-radius:9px;display:block;}
+  .upload-box .icon{font-size:22px;margin-bottom:6px;}
+
+  #canvasWrap{
+    margin:20px 0 8px;border-radius:16px;overflow:hidden;border:1px solid var(--line);
+    background:var(--panel);display:flex;align-items:center;justify-content:center;min-height:180px;
+  }
+  #cardCanvas{width:100%;height:auto;display:block;}
+  .empty-state{padding:40px 20px;text-align:center;color:var(--sub);font-size:13px;}
+
+  .actions{
+    position:fixed;bottom:0;left:0;right:0;
+    background:rgba(10,17,40,0.96);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    display:flex;gap:10px;justify-content:center;z-index:20;
+  }
+  .actions .inner{max-width:520px;width:100%;display:flex;gap:10px;}
+  .btn{
+    flex:1;padding:13px 0;border-radius:12px;border:none;font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--blue),#1c4fc4);color:#fff;}
+  .btn-secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--line);}
+
+  .hint{font-size:11.5px;color:var(--sub);text-align:center;margin:14px 0 4px;}
+
+  /* iOS install modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:flex-end;z-index:50;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:var(--panel);width:100%;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));}
+  .modal h3{margin:0 0 10px;font-family:'Space Grotesk';font-size:16px;}
+  .modal p{font-size:13.5px;color:var(--sub);line-height:1.6;margin:0 0 14px;}
+  .modal button{width:100%;padding:12px;border-radius:11px;border:none;background:var(--blue);color:#fff;font-weight:700;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-mark">M<span>i</span></div>
+    <div class="brand-name">Marak Innovation<small>Signal Cards</small></div>
+  </div>
+  <button id="installBtn">⬇ Install</button>
+</header>
+
+<main>
+  <div class="tabs">
+    <div class="tab active" data-mode="call">Call Card</div>
+    <div class="tab" data-mode="result">Result Card</div>
+  </div>
+
+  <div class="upload-box" id="uploadBox">
+    <div class="icon">📈</div>
+    <div>Tap to upload chart screenshot</div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none">
+  </div>
+
+  <div class="field-group">
+    <label>Asset type</label>
+    <div class="row2">
+      <select id="assetType">
+        <option value="stock">NSE Stock (India — ₹)</option>
+        <option value="usstock">US Stock (NASDAQ/NYSE — $)</option>
+        <option value="crypto" selected>Crypto (USDT — $)</option>
+      </select>
+      <input type="text" id="ticker" placeholder="e.g. BTCUSDT">
+    </div>
+  </div>
+
+  <!-- CALL MODE FIELDS -->
+  <div id="callFields">
+    <div class="field-group">
+      <label>Direction</label>
+      <div class="pill-toggle">
+        <button class="buy active" data-dir="BUY">BUY</button>
+        <button class="sell" data-dir="SELL">SELL</button>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Entry price</label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="entryDown" style="width:44px;flex-shrink:0;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:11px;font-size:18px;font-weight:700;">−</button>
+        <input type="number" id="entryPrice" placeholder="e.g. 65000" style="text-align:center;">
+        <button type="button" id="entryUp" style="width:44px;flex-shrink:0;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:11px;font-size:18px;font-weight:700;">+</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field-group">
+        <label>SL %</label>
+        <input type="number" id="slPercent" step="0.1" value="0.5">
+      </div>
+      <div class="field-group">
+        <label>Target %</label>
+        <input type="number" id="targetPercent" step="0.1" value="1">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field-group">
+        <label>Stop loss <span style="color:#5C6B9E;text-transform:none;font-weight:500;">(auto)</span></label>
+        <input type="number" id="stopLoss" placeholder="e.g. 64500">
+      </div>
+      <div class="field-group">
+        <label>Target <span style="color:#5C6B9E;text-transform:none;font-weight:500;">(auto)</span></label>
+        <input type="number" id="targetPrice" placeholder="e.g. 66000">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Note</label>
+      <textarea id="callNote" rows="2">Hold till next update</textarea>
+    </div>
+  </div>
+
+  <!-- RESULT MODE FIELDS -->
+  <div id="resultFields" style="display:none;">
+    <div class="field-group">
+      <label>Outcome</label>
+      <div class="pill-toggle">
+        <button class="hit active" data-outcome="TARGET HIT">TARGET HIT</button>
+        <button class="miss" data-outcome="SL HIT">SL HIT</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field-group">
+        <label>Entry price</label>
+        <input type="number" id="resultEntry" placeholder="65000">
+      </div>
+      <div class="field-group">
+        <label>Exit price</label>
+        <input type="number" id="resultExit" placeholder="65500">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Note (optional)</label>
+      <textarea id="resultNote" rows="2">Booked as recommended</textarea>
+    </div>
+  </div>
+
+  <div id="canvasWrap">
+    <div class="empty-state" id="emptyState">Upload a chart screenshot to preview your card</div>
+    <canvas id="cardCanvas" style="display:none;"></canvas>
+  </div>
+
+  <div class="hint">Card auto-updates as you type · Fixed 4:5 frame — fits fully on Instagram</div>
+</main>
+
+<div class="actions">
+  <div class="inner">
+    <button class="btn btn-secondary" id="shareBtn">↗ Share</button>
+    <button class="btn btn-primary" id="downloadBtn">⬇ Download PNG</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="iosModal">
+  <div class="modal">
+    <h3>Install Signal Cards</h3>
+    <p>Tap the Share icon in Safari, then choose "Add to Home Screen" to install this app.</p>
+    <button onclick="document.getElementById('iosModal').classList.remove('show')">Got it</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="androidModal">
+  <div class="modal">
+    <h3>Install Signal Cards</h3>
+    <p>Tap the ⋮ menu in your browser (top right), then choose "Add to Home screen" or "Install app" to install this app.</p>
+    <button onclick="document.getElementById('androidModal').classList.remove('show')">Got it</button>
+  </div>
+</div>
+
+<script>
+/* ---------- STATE ---------- */
+let mode = 'call';
+let direction = 'BUY';
+let outcome = 'TARGET HIT';
+let uploadedImg = null;
+
+const els = {
+  tabs: document.querySelectorAll('.tab'),
+  callFields: document.getElementById('callFields'),
+  resultFields: document.getElementById('resultFields'),
+  uploadBox: document.getElementById('uploadBox'),
+  fileInput: document.getElementById('fileInput'),
+  canvas: document.getElementById('cardCanvas'),
+  emptyState: document.getElementById('emptyState'),
+  assetType: document.getElementById('assetType'),
+  ticker: document.getElementById('ticker'),
+  entryPrice: document.getElementById('entryPrice'),
+  stopLoss: document.getElementById('stopLoss'),
+  targetPrice: document.getElementById('targetPrice'),
+  slPercent: document.getElementById('slPercent'),
+  targetPercent: document.getElementById('targetPercent'),
+  callNote: document.getElementById('callNote'),
+  resultEntry: document.getElementById('resultEntry'),
+  resultExit: document.getElementById('resultExit'),
+  resultNote: document.getElementById('resultNote'),
+};
+const ctx = els.canvas.getContext('2d');
+
+/* ---------- TAB SWITCH ---------- */
+els.tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    els.tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    mode = tab.dataset.mode;
+    els.callFields.style.display = mode === 'call' ? 'block' : 'none';
+    els.resultFields.style.display = mode === 'result' ? 'block' : 'none';
+    render();
+  });
+});
+
+document.querySelectorAll('[data-dir]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-dir]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    direction = btn.dataset.dir;
+    autoCalcSLTarget();
+    render();
+  });
+});
+document.querySelectorAll('[data-outcome]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-outcome]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    outcome = btn.dataset.outcome;
+    render();
+  });
+});
+
+/* ---------- UPLOAD ---------- */
+els.uploadBox.addEventListener('click', () => els.fileInput.click());
+els.fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      uploadedImg = img;
+      els.uploadBox.classList.add('has-image');
+      els.uploadBox.innerHTML = `<img src="${ev.target.result}">`;
+      els.uploadBox.appendChild(els.fileInput);
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('entryUp').addEventListener('click', () => {
+  const cur = parseFloat(els.entryPrice.value) || 0;
+  els.entryPrice.value = (cur + nudgeStep()).toString();
+  autoCalcSLTarget();
+  render();
+});
+document.getElementById('entryDown').addEventListener('click', () => {
+  const cur = parseFloat(els.entryPrice.value) || 0;
+  els.entryPrice.value = Math.max(0, cur - nudgeStep()).toString();
+  autoCalcSLTarget();
+  render();
+});
+
+/* ---------- AUTO SL / TARGET CALCULATION ---------- */
+function autoCalcSLTarget() {
+  const entry = parseFloat(els.entryPrice.value);
+  if (isNaN(entry) || entry <= 0) return;
+  const slPct = parseFloat(els.slPercent.value) || 0;
+  const tgtPct = parseFloat(els.targetPercent.value) || 0;
+  const isBuy = direction === 'BUY';
+
+  const sl = isBuy ? entry * (1 - slPct/100) : entry * (1 + slPct/100);
+  const tgt = isBuy ? entry * (1 + tgtPct/100) : entry * (1 - tgtPct/100);
+
+  els.stopLoss.value = sl.toFixed(2);
+  els.targetPrice.value = tgt.toFixed(2);
+}
+
+[els.entryPrice, els.slPercent, els.targetPercent].forEach(el => {
+  el.addEventListener('input', () => { autoCalcSLTarget(); render(); });
+});
+[els.assetType, els.ticker, els.entryPrice, els.stopLoss, els.targetPrice, els.callNote, els.resultEntry, els.resultExit, els.resultNote]
+  .forEach(el => el.addEventListener('input', render));
+
+/* ---------- DRAWING HELPERS ---------- */
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function currencySymbol() {
+  return els.assetType.value === 'stock' ? '₹' : '$';
+}
+
+function nudgeStep() {
+  return els.assetType.value === 'crypto' ? 10 : 1;
+}
+
+function fmtPrice(v) {
+  if (v === '' || v === null || isNaN(v)) return '—';
+  const n = parseFloat(v);
+  return n.toLocaleString('en-IN', {maximumFractionDigits: 2});
+}
+
+function timestamp() {
+  const d = new Date();
+  return d.toLocaleString('en-IN', {
+    day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:true, timeZone:'Asia/Kolkata'
+  }) + ' IST';
+}
+
+function drawLogoBadge(c, x, y, size) {
+  // size = full badge width/height in px
+  c.save();
+  c.translate(x, y);
+  const r = size * 0.26;
+  roundRect(c, 0, 0, size, size, r);
+  const grad = c.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#2F6FED');
+  grad.addColorStop(1, '#6EC6FF');
+  c.fillStyle = grad;
+  c.fill();
+  c.fillStyle = '#04122e';
+  c.font = `700 ${size*0.54}px 'Space Grotesk', sans-serif`;
+  c.textBaseline = 'middle';
+  c.textAlign = 'center';
+  c.fillText('M', size*0.36, size*0.54);
+  c.fillStyle = '#FF9F1C';
+  c.fillText('i', size*0.72, size*0.54);
+  c.restore();
+}
+
+/* ---------- MAIN RENDER ---------- */
+function render() {
+  if (!uploadedImg) {
+    els.canvas.style.display = 'none';
+    els.emptyState.style.display = 'block';
+    return;
+  }
+  els.canvas.style.display = 'block';
+  els.emptyState.style.display = 'none';
+
+  // Fixed Instagram-safe frame (4:5 portrait) — whole image always visible, never cropped
+  const W = 1080, H = 1350;
+  els.canvas.width = W;
+  els.canvas.height = H;
+
+  const bannerH = Math.round(H * 0.26);
+  const imgAreaH = H - bannerH;
+
+  // letterbox background
+  ctx.fillStyle = '#05070f';
+  ctx.fillRect(0, 0, W, imgAreaH);
+
+  // contain-fit the uploaded chart image within the image area
+  const iw = uploadedImg.naturalWidth, ih = uploadedImg.naturalHeight;
+  const fitScale = Math.min(W / iw, imgAreaH / ih);
+  const drawW = iw * fitScale, drawH = ih * fitScale;
+  const drawX = (W - drawW) / 2, drawY = (imgAreaH - drawH) / 2;
+  ctx.drawImage(uploadedImg, drawX, drawY, drawW, drawH);
+
+  const sym = currencySymbol();
+  const ticker = (els.ticker.value || 'ASSET').toUpperCase();
+
+  // solid banner panel below the image
+  const by = imgAreaH;
+  ctx.fillStyle = '#121A33';
+  ctx.fillRect(0, by, W, bannerH);
+
+  // ticker-tape hairline at top of banner
+  ctx.strokeStyle = 'rgba(110,198,255,0.4)';
+  ctx.lineWidth = Math.max(1, W*0.0015);
+  ctx.setLineDash([W*0.012, W*0.008]);
+  ctx.beginPath();
+  ctx.moveTo(0, by);
+  ctx.lineTo(W, by);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const pad = W * 0.045;
+
+  // eyebrow brand row
+  const eyebrowSize = W * 0.055;
+  const eyebrowY = by + bannerH*0.13;
+  drawLogoBadge(ctx, pad, eyebrowY - eyebrowSize/2, eyebrowSize);
+  ctx.fillStyle = '#B8C2E8';
+  ctx.font = `700 ${W*0.024}px Inter, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('MARAK INNOVATION', pad + eyebrowSize + W*0.02, eyebrowY);
+
+  if (mode === 'call') {
+    const isBuy = direction === 'BUY';
+    const dirColor = isBuy ? '#16C784' : '#EA3943';
+
+    // ticker + direction pill
+    let ty = by + bannerH*0.36;
+    ctx.font = `700 ${W*0.06}px 'Space Grotesk', sans-serif`;
+    ctx.fillStyle = '#EAF0FF';
+    ctx.fillText(ticker, pad, ty);
+
+    const tickerW = ctx.measureText(ticker).width;
+    const pillX = pad + tickerW + W*0.03;
+    const pillW = W*0.16, pillH = W*0.05;
+    roundRect(ctx, pillX, ty - pillH/2, pillW, pillH, pillH/2);
+    ctx.fillStyle = isBuy ? 'rgba(22,199,132,0.18)' : 'rgba(234,57,67,0.18)';
+    ctx.fill();
+    ctx.strokeStyle = dirColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = dirColor;
+    ctx.font = `700 ${W*0.028}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(direction, pillX + pillW/2, ty + W*0.002);
+    ctx.textAlign = 'left';
+
+    // entry price
+    let py = by + bannerH*0.55;
+    ctx.font = `500 ${W*0.02}px Inter, sans-serif`;
+    ctx.fillStyle = '#8C99C4';
+    ctx.fillText('ENTRY', pad, py - W*0.028);
+    ctx.font = `700 ${W*0.048}px 'JetBrains Mono', monospace`;
+    ctx.fillStyle = '#EAF0FF';
+    ctx.fillText(`${sym}${fmtPrice(els.entryPrice.value)}`, pad, py + W*0.006);
+
+    // SL and Target chips, side by side
+    const hasSL = els.stopLoss.value !== '';
+    const hasTarget = els.targetPrice.value !== '';
+    if (hasSL || hasTarget) {
+      let sy = by + bannerH*0.74;
+      let cx = pad;
+      const chipGap = W*0.05;
+
+      if (hasSL) {
+        ctx.font = `600 ${W*0.02}px Inter, sans-serif`;
+        ctx.fillStyle = '#8C99C4';
+        ctx.fillText('SL', cx, sy - W*0.024);
+        ctx.font = `700 ${W*0.03}px 'JetBrains Mono', monospace`;
+        ctx.fillStyle = '#EA3943';
+        const slText = `${sym}${fmtPrice(els.stopLoss.value)}`;
+        ctx.fillText(slText, cx, sy + W*0.005);
+        cx += Math.max(ctx.measureText(slText).width, W*0.12) + chipGap;
+      }
+      if (hasTarget) {
+        ctx.font = `600 ${W*0.02}px Inter, sans-serif`;
+        ctx.fillStyle = '#8C99C4';
+        ctx.fillText('TARGET', cx, sy - W*0.024);
+        ctx.font = `700 ${W*0.03}px 'JetBrains Mono', monospace`;
+        ctx.fillStyle = '#16C784';
+        ctx.fillText(`${sym}${fmtPrice(els.targetPrice.value)}`, cx, sy + W*0.005);
+      }
+    }
+
+    // note
+    ctx.font = `500 ${W*0.024}px Inter, sans-serif`;
+    ctx.fillStyle = '#8C99C4';
+    const noteText = els.callNote.value || 'Hold till next update';
+    ctx.fillText(noteText, pad, by + bannerH*0.91);
+
+    // timestamp right aligned
+    ctx.textAlign = 'right';
+    ctx.font = `500 ${W*0.02}px Inter, sans-serif`;
+    ctx.fillStyle = '#8C99C4';
+    ctx.fillText(timestamp(), W - pad, by + bannerH*0.91);
+    ctx.textAlign = 'left';
+
+  } else {
+    const isHit = outcome === 'TARGET HIT';
+    const oColor = isHit ? '#16C784' : '#EA3943';
+    const entry = parseFloat(els.resultEntry.value);
+    const exit = parseFloat(els.resultExit.value);
+    let pct = null;
+    if (!isNaN(entry) && !isNaN(exit) && entry !== 0) {
+      pct = ((exit - entry) / entry) * 100;
+    }
+
+    // outcome pill
+    let ty = by + bannerH*0.34;
+    const pillW = W*0.34, pillH = W*0.058;
+    roundRect(ctx, pad, ty - pillH/2, pillW, pillH, pillH/2);
+    ctx.fillStyle = isHit ? 'rgba(22,199,132,0.18)' : 'rgba(234,57,67,0.18)';
+    ctx.fill();
+    ctx.strokeStyle = oColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = oColor;
+    ctx.font = `700 ${W*0.03}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText((isHit ? '✓ ' : '✕ ') + outcome, pad + pillW/2, ty + W*0.002);
+    ctx.textAlign = 'left';
+
+    // ticker
+    ctx.font = `700 ${W*0.048}px 'Space Grotesk', sans-serif`;
+    ctx.fillStyle = '#EAF0FF';
+    ctx.fillText(ticker, pad + pillW + W*0.03, ty + W*0.001);
+
+    // entry -> exit + pct
+    let py = by + bannerH*0.58;
+    ctx.font = `600 ${W*0.032}px 'JetBrains Mono', monospace`;
+    ctx.fillStyle = '#8C99C4';
+    const priceLine = `${sym}${fmtPrice(entry)}  →  ${sym}${fmtPrice(exit)}`;
+    ctx.fillText(priceLine, pad, py);
+
+    if (pct !== null) {
+      const pctText = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+      ctx.font = `700 ${W*0.036}px 'JetBrains Mono', monospace`;
+      ctx.fillStyle = oColor;
+      ctx.fillText(pctText, pad, py + W*0.05);
+    }
+
+    // note + timestamp
+    ctx.font = `500 ${W*0.024}px Inter, sans-serif`;
+    ctx.fillStyle = '#8C99C4';
+    ctx.fillText(els.resultNote.value || '', pad, by + bannerH*0.9);
+    ctx.textAlign = 'right';
+    ctx.font = `500 ${W*0.02}px Inter, sans-serif`;
+    ctx.fillText(timestamp(), W - pad, by + bannerH*0.9);
+    ctx.textAlign = 'left';
+  }
+
+  // corner watermark logo (top-right of image area, semi-opaque)
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  const wmSize = W * 0.075;
+  drawLogoBadge(ctx, W - pad - wmSize, pad*0.6, wmSize);
+  ctx.restore();
+}
+
+/* wait for fonts before first draw */
+document.fonts.load("700 40px 'Space Grotesk'");
+document.fonts.load("600 40px 'JetBrains Mono'");
+document.fonts.ready.then(render);
+
+/* ---------- DOWNLOAD / SHARE ---------- */
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  if (!uploadedImg) { alert('Upload a chart screenshot first'); return; }
+  const link = document.createElement('a');
+  link.download = `marak-signal-${Date.now()}.png`;
+  link.href = els.canvas.toDataURL('image/png');
+  link.click();
+});
+
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  if (!uploadedImg) { alert('Upload a chart screenshot first'); return; }
+  els.canvas.toBlob(async (blob) => {
+    const file = new File([blob], 'marak-signal.png', {type:'image/png'});
+    if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+      try {
+        await navigator.share({ files:[file], title:'Marak Innovation Signal' });
+      } catch(e) {}
+    } else {
+      const link = document.createElement('a');
+      link.download = `marak-signal-${Date.now()}.png`;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+    }
+  }, 'image/png');
+});
+
+/* ---------- PWA: manifest + service worker + install ---------- */
+function iconBlobURL() {
+  return new Promise((resolve) => {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const cx = c.getContext('2d');
+    const grad = cx.createLinearGradient(0,0,512,512);
+    grad.addColorStop(0,'#2F6FED'); grad.addColorStop(1,'#6EC6FF');
+    roundRect(cx, 0,0,512,512,110);
+    cx.fillStyle = grad; cx.fill();
+    cx.fillStyle = '#04122e';
+    cx.font = "700 260px 'Space Grotesk', sans-serif";
+    cx.textAlign='center'; cx.textBaseline='middle';
+    cx.fillText('M', 210, 280);
+    cx.fillStyle = '#FF9F1C';
+    cx.fillText('i', 370, 280);
+    c.toBlob((blob) => resolve(URL.createObjectURL(blob)), 'image/png');
+  });
+}
+
+window.addEventListener('load', async () => {
+  const iconURL = await iconBlobURL();
+  document.getElementById('appleTouchIcon').href = iconURL;
+
+  const manifest = {
+    id: ".",
+    scope: ".",
+    name: "Marak Innovation — Signal Cards",
+    short_name: "Signal Cards",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#0A1128",
+    theme_color: "#0A1128",
+    icons: [
+      { src: iconURL, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: iconURL, sizes: "512x512", type: "image/png", purpose: "maskable" }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  const manifestURL = URL.createObjectURL(manifestBlob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = manifestURL;
+  document.head.appendChild(link);
+
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+      self.addEventListener('install', e => self.skipWaiting());
+      self.addEventListener('activate', e => self.clients.claim());
+      self.addEventListener('fetch', e => {});
+    `;
+    const swBlob = new Blob([swCode], {type:'application/javascript'});
+    const swURL = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swURL).catch(()=>{});
+  }
+});
+
+let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+// Always show the install button (unless already running installed) so it reads as a native app
+if (!isStandalone) {
+  installBtn.style.display = 'flex';
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+installBtn.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  } else if (isIOS) {
+    document.getElementById('iosModal').classList.add('show');
+  } else {
+    document.getElementById('androidModal').classList.add('show');
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.style.display = 'none';
+});
+</script>
+</body>
+</html>
